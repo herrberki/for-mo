@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch my heart, Mo</title>
+<meta name="claude:search" content="A small tap game made as a love note for Mo. Cute Samoyed dog faces drift down the screen; tap one and it tells her a reason Berkan loves her. Ten reasons, then one question at the end with a No button that runs away. Dusk colors with fluffy white dogs and handwritten lettering. A tap-the-falling-dogs mini game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: one phone-sized column at dusk; title, then a play field that fills the rest */
+  --sea:#0e2730; --deep:#081a20; --coral:#ff6f61; --sand:#f7ead2; --gold:#f4bd5a; --foam:#86d6c6;
+  --display:"Caveat Brush","Segoe Print","Comic Sans MS",cursive; --body:"Nunito",system-ui,-apple-system,sans-serif;
+  color-scheme:dark }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,#17414e 0%,var(--sea) 42%,var(--deep) 100%) fixed var(--sea);color:var(--sand);font-family:var(--body);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.app{height:100%;max-width:520px;margin:0 auto;padding:18px 18px 20px;display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+.btn{align-self:flex-start;background:var(--coral);color:#2a0d0a;border:0;border-radius:999px;padding:14px 26px;font-weight:800;font-size:18px;box-shadow:0 6px 0 #b8473c}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #b8473c}
+.kicker{font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--foam)}
+.aka{font-size:.5em;line-height:1.1;display:inline-block;color:var(--gold);vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+
+<style>
+#start{justify-content:center}
+#start h1{font-family:var(--display);font-weight:400;font-size:clamp(42px,12.5vw,66px);line-height:.95;margin:0;text-wrap:balance;letter-spacing:.5px}
+#start h1 em{font-style:normal;color:var(--coral)}
+#start p{margin:0;max-width:32ch;color:#d9e6e2}
+.hello{width:150px;height:150px;align-self:flex-end;margin:0 4px -14px 0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4));animation:bob 2.4s ease-in-out infinite}
+.hello svg{width:100%;height:100%;display:block}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(6deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+</style>
+<section class="screen" id="start">
+  <div class="hello" id="hello" aria-hidden="true"></div>
+  <div class="kicker">A tiny game for one player</div>
+  <h1><span style="white-space:nowrap"><em>Mo</em> <span class="aka">(my beautiful fiancée),</span></span><br>the Samoyeds have something to tell you.</h1>
+  <p>Ten fluffy messengers are drifting down. Tap one and it will tell you what it knows.</p>
+  <button class="btn" id="startBtn" type="button">Let them in</button>
+</section>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar strong{font-family:var(--display);font-weight:400;font-size:30px;line-height:1}
+.pips{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pips svg{width:19px;height:19px;fill:none;stroke:var(--foam);stroke-width:1.6;opacity:.55}
+.pips svg.on{fill:var(--sand);stroke:var(--sand);opacity:1}
+#field{position:relative;flex:1;min-height:320px;overflow:hidden;border-radius:26px;border:2px solid rgba(134,214,198,.28);background:linear-gradient(180deg,rgba(8,26,32,.15) 0 82%,rgba(247,234,210,.13) 82% 100%);touch-action:manipulation}
+#field::after{content:"";position:absolute;left:0;right:0;top:82%;height:12px;margin-top:-11px;background:radial-gradient(circle at 14px 14px,rgba(247,234,210,.13) 13px,transparent 14px) 0 0/28px 12px repeat-x;pointer-events:none}
+.hint{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-size:14px;color:var(--foam);pointer-events:none;margin:0}
+.drop{position:absolute;left:0;top:0;width:78px;height:78px;padding:0;border:0;background:none;border-radius:50%;will-change:transform;-webkit-tap-highlight-color:transparent}
+.drop svg{width:74px;height:74px;display:block;margin:2px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.drop.pop{transition:transform .22s ease-out,opacity .22s ease-out;opacity:0}
+#reason{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px 24px;background:rgba(8,26,32,.9)}
+#speaker{width:96px;height:96px;margin-bottom:2px}
+#speaker svg{width:100%;height:100%;display:block}
+#reason .n{font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+#reason .lead{margin:0;font-weight:700;color:#d9e6e2}
+#reason .say{font-family:var(--display);font-size:clamp(32px,9vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+</style>
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <strong><span id="count">0</span> of 10</strong>
+    <div class="pips" id="pips" aria-hidden="true"></div>
+  </div>
+  <div id="field">
+    <p class="hint" id="hint">Tap a Samoyed to hear it out</p>
+    <div id="reason" hidden role="dialog" aria-labelledby="reasonN" aria-describedby="reasonLead reasonText">
+      <div id="speaker" aria-hidden="true"></div>
+      <div class="n" id="reasonN"></div>
+      <p class="lead" id="reasonLead">Berkan loves you so much because</p>
+      <p class="say" id="reasonText"></p>
+      <button class="btn" id="nextBtn" type="button">Next Samoyed</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#end{justify-content:center}
+#end h2{font-family:var(--display);font-weight:400;font-size:clamp(42px,12.5vw,64px);line-height:.95;margin:0;text-wrap:balance}
+#end h2 em{font-style:normal;color:var(--coral)}
+#end p{margin:0;max-width:34ch;color:#d9e6e2}
+#ask{position:relative;height:150px}
+#ask .btn{position:absolute;left:0;top:10px}
+#noBtn{position:absolute;left:150px;top:14px;background:none;border:2px solid rgba(247,234,210,.45);border-radius:999px;padding:10px 20px;font-weight:700;white-space:nowrap;transition:left .18s ease-out,top .18s ease-out}
+#sign{font-family:var(--display);font-size:34px;color:var(--gold);line-height:1}
+.pack{display:flex;gap:2px}
+.pack svg{width:54px;height:54px}
+.fly{position:fixed;bottom:-40px;width:26px;height:26px;pointer-events:none;animation:rise 2.6s ease-in forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+</style>
+<section class="screen" id="end" hidden>
+  <div id="question" style="display:flex;flex-direction:column;gap:16px">
+    <div class="pack" id="pack" aria-hidden="true"></div>
+    <div class="kicker">The Samoyeds said their part</div>
+    <h2>That was ten. Berkan has <em>a lot</em> more.</h2>
+    <p>Now he has one question for you.</p>
+    <p><strong>Do you love me too?</strong></p>
+    <div id="ask">
+      <button class="btn" id="yesBtn" type="button">Yes</button>
+      <button id="noBtn" type="button">No</button>
+    </div>
+  </div>
+  <div id="answer" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="kicker">Best answer</div>
+    <h2>I knew it. I love you, <em>Mo</em> <span class="aka">(my beautiful fiancée)</span>.</h2>
+    <p>Today, tomorrow, and every day after that. The Samoyeds agree.</p>
+    <div id="sign">Yours, Berkan</div>
+    <button class="btn" id="againBtn" type="button">Play again</button>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+  var HEART='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+  var PAW='<ellipse cx="12" cy="16" rx="5.5" ry="4.3"/><circle cx="5.3" cy="10.5" r="2.2"/><circle cx="9.6" cy="6.4" r="2.2"/><circle cx="14.4" cy="6.4" r="2.2"/><circle cx="18.7" cy="10.5" r="2.2"/>';
+  var reasons=[
+    'your laugh fixes his whole day.',
+    'anywhere feels like home when you are there.',
+    'you are the only one he would share his last taiyaki with.',
+    'every forest walk is better with your hand in his.',
+    'you are kind to everyone, even on the hard days.',
+    'you believe in him when he forgets how.',
+    'you are his favorite person to do nothing with.',
+    'whales are amazing, and you are still his favorite thing to look at.',
+    'every ordinary day is better with you in it.',
+    'out of everyone on this planet, he gets to be yours.'
+  ];
+  var $=function(id){return document.getElementById(id)};
+  var start=$('start'),game=$('game'),end=$('end'),field=$('field'),reason=$('reason');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SIZE=78,FACES=10,items=[],caught=0,running=false,last=0,sinceSpawn=0,raf=0,heard=[];
+
+  /* One Samoyed face; v (0-9) picks the expression. */
+  function dog(v){
+    var ink='#2b2420',fur='#fdfbf5';
+    var tilt=[0,0,0,-10,0,9,0,0,6,-8][v];
+    var tongue=[1,1,0,1,0,0,1,0,0,2][v];          /* 1 = out, 2 = out to the side */
+    var blush=[1,0,1,0,1,1,1,0,1,1][v];
+    var kind=['open','happy','wink','open','big','happy','heart','wow','sleepy','wink'][v];
+    function open(x,big){var r=big?4.6:3.5;return '<circle cx="'+x+'" cy="50" r="'+r+'" fill="'+ink+'"/><circle cx="'+(x+1.3)+'" cy="48.5" r="'+(big?1.7:1.1)+'" fill="#fff"/>'+(big?'<circle cx="'+(x-1.6)+'" cy="51.6" r=".9" fill="#fff"/>':'')}
+    function arc(x,d){return '<path d="M'+(x-5)+' '+(d>0?49:51)+'q5 '+(d>0?6:-6.5)+' 10 0" fill="none" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>'}
+    function heartEye(x){return '<path transform="translate('+(x-6)+' 44) scale(.5)" fill="#ff6f61" d="'+HEART+'"/>'}
+    var eyes={
+      open:open(38)+open(62), big:open(38,1)+open(62,1),
+      happy:arc(38,-1)+arc(62,-1), sleepy:arc(38,1)+arc(62,1),
+      wink:open(38)+arc(62,-1), heart:heartEye(38)+heartEye(62),
+      wow:open(38,1)+open(62,1)+'<path d="M32 41.5q5-3.5 9.5-1.5M68 41.5q-5-3.5-9.5-1.5" fill="none" stroke="'+ink+'" stroke-width="2" stroke-linecap="round"/>'
+    }[kind];
+    var mouth=kind==='wow'
+      ?'<path d="M50 61.5v2" fill="none" stroke="'+ink+'" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="50" cy="67.5" rx="3.2" ry="3.8" fill="'+ink+'"/>'
+      :'<path d="M50 61.5v3M38.5 62.5q5.5 8.5 11.5 2.5q6 6 11.5-2.5" fill="none" stroke="'+ink+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>';
+    var lick=tongue===1?'<path d="M44.5 66q5.5 14 11 0z" fill="#ff8fa3"/>':tongue===2?'<path d="M51.5 66.5q8 12.5 10.5-1.5z" fill="#ff8fa3"/>':'';
+    var bow=v===4?'<path d="M30 23l-9.5-6.5v13zM30 23l9.5-6.5v13z" fill="#ff6f61"/><circle cx="30" cy="23" r="3.2" fill="#d9534a"/>':'';
+    return '<svg viewBox="-5 -5 110 110" aria-hidden="true"><g transform="rotate('+tilt+' 50 56)">'+
+      '<g fill="'+fur+'" stroke="'+fur+'" stroke-width="4" stroke-linejoin="round"><path d="M21 34 30 7 46 26z"/><path d="M79 34 70 7 54 26z"/></g>'+
+      '<path d="M27 28 31 15 39 25z" fill="#f4b4b0"/><path d="M73 28 69 15 61 25z" fill="#f4b4b0"/>'+
+      '<g fill="'+fur+'"><circle cx="50" cy="54" r="33"/><circle cx="19" cy="58" r="10"/><circle cx="24" cy="73" r="10"/><circle cx="36" cy="84" r="10"/><circle cx="50" cy="88" r="10"/><circle cx="64" cy="84" r="10"/><circle cx="76" cy="73" r="10"/><circle cx="81" cy="58" r="10"/></g>'+
+      (blush?'<circle cx="28" cy="62" r="5.5" fill="#ffb1ab" opacity=".7"/><circle cx="72" cy="62" r="5.5" fill="#ffb1ab" opacity=".7"/>':'')+
+      eyes+lick+
+      '<ellipse cx="50" cy="58" rx="5.2" ry="3.8" fill="'+ink+'"/>'+mouth+bow+
+      '</g></svg>';
+  }
+  function buildPips(){
+    var h='';for(var i=0;i<reasons.length;i++){h+='<svg viewBox="0 0 24 24"'+(i<caught?' class="on"':'')+'>'+PAW+'</svg>'}
+    $('pips').innerHTML=h;$('count').textContent=caught;
+  }
+  function place(it){
+    var sway=reduce?0:Math.sin(it.t)*10;
+    it.el.style.transform='translate('+(it.x+sway)+'px,'+it.y+'px)';
+  }
+  /* Each of the ten faces speaks once: prefer a face not heard yet and not already falling. */
+  function pickFace(){
+    var fresh=[],unheard=[],f;
+    for(f=0;f<FACES;f++){
+      if(heard[f]){continue}
+      unheard.push(f);
+      var falling=false;for(var i=0;i<items.length;i++){if(!items[i].done&&items[i].face===f){falling=true}}
+      if(!falling){fresh.push(f)}
+    }
+    var pool=fresh.length?fresh:unheard.length?unheard:[0,1,2,3,4,5,6,7,8,9];
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function spawn(){
+    var b=document.createElement('button');
+    b.type='button';b.className='drop';
+    var face=pickFace();
+    b.innerHTML=dog(face);b.setAttribute('aria-label','Hear what this Samoyed has to say');
+    var w=field.clientWidth,h=field.clientHeight;
+    var it={el:b,face:face,done:false,x:Math.random()*Math.max(1,w-SIZE),
+      y:reduce?Math.random()*Math.max(1,h*0.7-SIZE):-SIZE,v:65+Math.random()*50,t:Math.random()*6,life:0};
+    function grab(e){if(e){e.preventDefault()}catchIt(it)}
+    b.addEventListener('pointerdown',grab);b.addEventListener('click',grab);
+    field.appendChild(b);items.push(it);place(it);
+  }
+  function clearDrops(){
+    items.forEach(function(it){if(it.el.parentNode){it.el.parentNode.removeChild(it.el)}});items=[];
+  }
+  function catchIt(it){
+    if(it.done||!running){return}
+    it.done=true;
+    it.el.classList.add('pop');
+    it.el.style.transform+=' scale(1.5)';
+    setTimeout(function(){if(it.el.parentNode){it.el.parentNode.removeChild(it.el)}},240);
+    heard[it.face]=true;caught++;buildPips();showReason(it.face);
+  }
+  function showReason(face){
+    running=false;cancelAnimationFrame(raf);clearDrops();
+    $('hint').hidden=true;
+    $('speaker').innerHTML=dog(face);
+    $('reasonN').textContent='Samoyed '+caught+' of '+reasons.length+' says';
+    $('reasonText').textContent=reasons[caught-1];
+    $('nextBtn').textContent=caught>=reasons.length?'One more thing':'Next Samoyed';
+    reason.hidden=false;$('nextBtn').focus();
+  }
+  function tick(now){
+    if(!running){return}
+    var dt=Math.min(0.05,(now-last)/1000);last=now;sinceSpawn+=dt;
+    var h=field.clientHeight;
+    if(sinceSpawn>0.75&&items.length<6){sinceSpawn=0;spawn()}
+    for(var i=items.length-1;i>=0;i--){
+      var it=items[i];
+      if(it.done){items.splice(i,1);continue}
+      it.life+=dt;it.t+=dt*2;
+      if(!reduce){it.y+=it.v*dt}
+      if((!reduce&&it.y>h*0.82-SIZE*0.55)||(reduce&&it.life>2.6)){
+        if(it.el.parentNode){it.el.parentNode.removeChild(it.el)}
+        items.splice(i,1);continue;
+      }
+      place(it);
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function run(){
+    reason.hidden=true;running=true;sinceSpawn=1;last=performance.now();
+    raf=requestAnimationFrame(tick);
+  }
+  function begin(){
+    caught=0;heard=[];clearDrops();buildPips();
+    $('hint').hidden=false;
+    start.hidden=true;end.hidden=true;game.hidden=false;run();
+  }
+  function finish(){
+    game.hidden=true;end.hidden=false;
+    $('question').hidden=false;$('answer').hidden=true;
+    resetNo();$('yesBtn').focus();
+  }
+
+  var noLabels=['No','Are you sure?','Think again','Nice try','Not an option'],noStep=0,lastDodge=0;
+  function resetNo(){var n=$('noBtn');noStep=0;n.textContent=noLabels[0];n.style.left='150px';n.style.top='14px'}
+  function dodge(e){
+    if(e){e.preventDefault()}
+    var nowT=Date.now();if(nowT-lastDodge<250){return}lastDodge=nowT;
+    var n=$('noBtn'),box=$('ask');
+    noStep=(noStep+1)%noLabels.length;n.textContent=noLabels[noStep];
+    var maxX=Math.max(0,box.clientWidth-n.offsetWidth),maxY=Math.max(0,box.clientHeight-n.offsetHeight);
+    var x,y,tries=0;
+    do{x=Math.random()*maxX;y=Math.random()*maxY;tries++}while(x<130&&y<70&&tries<20);
+    n.style.left=x+'px';n.style.top=y+'px';
+  }
+  function celebrate(){
+    $('question').hidden=true;$('answer').hidden=false;$('againBtn').focus();
+    if(reduce){return}
+    for(var i=0;i<26;i++){
+      (function(i){setTimeout(function(){
+        var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','fly');s.setAttribute('aria-hidden','true');
+        s.innerHTML='<path fill="'+(i%4===0?'#f4bd5a':'#ff6f61')+'" d="'+HEART+'"/>';
+        s.style.left=(Math.random()*96)+'vw';
+        var sc=0.7+Math.random()*0.9;s.style.width=s.style.height=(26*sc)+'px';
+        document.body.appendChild(s);
+        setTimeout(function(){if(s.parentNode){s.parentNode.removeChild(s)}},2800);
+      },i*70)})(i);
+    }
+  }
+
+  $('hello').innerHTML=dog(0);
+  $('pack').innerHTML=dog(6)+dog(4)+dog(9)+dog(7)+dog(8);
+  $('startBtn').addEventListener('click',begin);
+  $('againBtn').addEventListener('click',begin);
+  $('nextBtn').addEventListener('click',function(){
+    if(caught>=reasons.length){reason.hidden=true;finish()}else{run()}
+  });
+  $('yesBtn').addEventListener('click',celebrate);
+  var no=$('noBtn');
+  no.addEventListener('pointerenter',dodge);
+  no.addEventListener('pointerdown',dodge);
+  no.addEventListener('click',dodge);
+  buildPips();
+})();
+</script>
+</body>
+</html>
